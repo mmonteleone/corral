@@ -3536,9 +3536,11 @@ test_list_includes_templates_section() {
   fi
   if ! assert_contains "$out" 'gemma' || \
      ! assert_contains "$out" 'glimmer' || \
+     ! assert_contains "$out" 'inkling' || \
      ! assert_contains "$out" 'qwen' || \
-     ! assert_contains "$out" 'meta-models/Muse-Glimmer-30B-GGUF:Q4_K_M' || \
-     ! assert_contains "$out" 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL'; then
+     ! assert_contains "$out" 'meta-models/Muse-Glimmer-1.5-30B-GGUF:Q4_K' || \
+     ! assert_contains "$out" 'unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M' || \
+     ! assert_contains "$out" 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M'; then
     fail 'list includes templates section' "expected built-in templates in list output, got: $out"
     return
   fi
@@ -3604,6 +3606,7 @@ test_list_quiet_includes_templates() {
   fi
   if ! assert_contains "$quiet_out" 'gemma' || \
      ! assert_contains "$quiet_out" 'glimmer' || \
+     ! assert_contains "$quiet_out" 'inkling' || \
      ! assert_contains "$quiet_out" 'qwen'; then
     fail 'list quiet include templates' "expected built-in template names in quiet output, got: $quiet_out"
     return
@@ -3632,7 +3635,7 @@ test_list_includes_copied_builtin_template() {
 
   local out
   out="$(cat "$stdout_file")"
-  if ! assert_contains "$out" 'qwen2' || ! assert_contains "$out" 'unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL'; then
+  if ! assert_contains "$out" 'qwen2' || ! assert_contains "$out" 'unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M'; then
     fail 'list includes copied builtin template' "expected copied template row with its default model, got: $out"
     return
   fi
@@ -5212,7 +5215,7 @@ test_profile_set_builtin_uses_default_model() {
 
   local content
   content="$(cat "$stdout_file")"
-  if ! assert_contains "$content" 'model=unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL'; then
+  if ! assert_contains "$content" 'model=unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M'; then
     fail 'profile set builtin uses default model' "expected default model from built-in template, got: $content"
     return
   fi

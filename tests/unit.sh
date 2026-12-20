@@ -659,12 +659,45 @@ test_builtin_template_qwen() {
 test_builtin_template_glimmer() {
   local result
   result="$(_get_builtin_template_content "glimmer")"
-  if assert_contains "$result" "model=meta-models/Muse-Glimmer-30B-GGUF:Q4_K_M" && \
+  if assert_contains "$result" "model=meta-models/Muse-Glimmer-1.5-30B-GGUF:Q4_K" && \
      assert_contains "$result" "[mlx.serve]" && \
      assert_contains "$result" "--n-predict 8192"; then
     pass 'builtin template glimmer'
   else
     fail 'builtin template glimmer' "got: $result"
+  fi
+}
+
+test_builtin_template_inkling() {
+  local result
+  result="$(_get_builtin_template_content "inkling")"
+  if assert_contains "$result" "model=unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M" && \
+     assert_contains "$result" "--n-predict 8192" && \
+     assert_contains "$result" "--top-k 0" && \
+     assert_contains "$result" "--max-tokens 8192"; then
+    pass 'builtin template inkling'
+  else
+    fail 'builtin template inkling' "got: $result"
+  fi
+}
+
+test_find_cached_gguf_files_ignores_drafter_sidecars() {
+  local cache_dir="${TEST_ROOT}/models--test--drafters"
+  local snapshot_dir="${cache_dir}/snapshots/abc"
+  mkdir -p "$snapshot_dir"
+  touch "${snapshot_dir}/model-UD-Q4_K_XL.gguf"
+  touch "${snapshot_dir}/dflash-model-Q4_K_M.gguf"
+  touch "${snapshot_dir}/dspark-model-Q8_0.gguf"
+  touch "${snapshot_dir}/eagle3-model-Q8_0.gguf"
+  local result
+  result="$(find_cached_gguf_files "$cache_dir")"
+  if assert_contains "$result" "model-UD-Q4_K_XL.gguf" && \
+     ! assert_contains "$result" "dflash-" 2>/dev/null && \
+     ! assert_contains "$result" "dspark-" 2>/dev/null && \
+     ! assert_contains "$result" "eagle3-" 2>/dev/null; then
+    pass 'find_cached_gguf_files ignores dflash/eagle3/dspark sidecars'
+  else
+    fail 'find_cached_gguf_files ignores dflash/eagle3/dspark sidecars' "got: $result"
   fi
 }
 
@@ -1622,8 +1655,9 @@ test_collect_template_entries_includes_builtins() {
   local result
   result="$(collect_template_entries)"
   if assert_contains "$result" 'gemma|built-in|unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL' && \
-     assert_contains "$result" 'glimmer|built-in|meta-models/Muse-Glimmer-30B-GGUF:Q4_K_M' && \
-     assert_contains "$result" 'qwen|built-in|unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL'; then
+     assert_contains "$result" 'glimmer|built-in|meta-models/Muse-Glimmer-1.5-30B-GGUF:Q4_K' && \
+     assert_contains "$result" 'inkling|built-in|unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_M' && \
+     assert_contains "$result" 'qwen|built-in|unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_M'; then
     pass 'collect_template_entries includes built-ins with default models'
   else
     fail 'collect_template_entries includes built-ins with default models' "got: $result"
@@ -2092,6 +2126,7 @@ else
   test_find_cached_gguf_files_ignores_mmproj_sidecars
   test_find_cached_gguf_files_ignores_suffix_mmproj_sidecars
   test_find_cached_gguf_files_ignores_mtp_sidecars
+  test_find_cached_gguf_files_ignores_drafter_sidecars
   test_find_gguf_by_quant_match
   test_find_gguf_by_quant_case_insensitive
   test_cached_quant_tags
@@ -2116,6 +2151,7 @@ else
   test_validate_template_name_invalid
   test_builtin_template_gemma
   test_builtin_template_qwen
+  test_builtin_template_inkling
   test_builtin_template_glimmer
   test_builtin_template_unknown
   test_detect_arch

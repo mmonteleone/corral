@@ -356,7 +356,7 @@ _find_cached_gguf_paths() {
 
 # Return success for GGUF sidecar files that should not be treated as model
 # quant variants. llama.cpp may automatically fetch mmproj projectors for
-# multimodal models and MTP drafter sidecars; listing them as model quants is
+# multimodal models and MTP/DFlash/EAGLE3/DSpark drafter sidecars; listing them as model quants is
 # misleading.
 _is_auxiliary_gguf_filename() {
   local filename="$1"
@@ -371,6 +371,13 @@ _is_auxiliary_gguf_filename() {
   # don't hide a real primary model that merely happens to contain "mtp" in
   # the middle of its quantized filename.
   if _is_mtp_sidecar_gguf_filename "$filename"; then
+    return 0
+  fi
+
+  # Other speculative-decoding drafters use the same prefix convention that
+  # llama.cpp recognizes, e.g. dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf,
+  # eagle3-*.gguf, or dspark-Inkling-2-Mini-Q8_0.gguf.
+  if [[ "$lower" == dflash-* || "$lower" == eagle3-* || "$lower" == dspark-* ]]; then
     return 0
   fi
 

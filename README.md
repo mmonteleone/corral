@@ -159,6 +159,7 @@ A **template** is a reusable set of flags that can seed profiles. Corral current
 
 - gemma
 - glimmer
+- inkling
 - qwen
 
 ```sh
@@ -167,12 +168,16 @@ corral profile qwen-coder qwen
 corral serve qwen-coder
 
 # Override to a specific model/quant
-corral profile qwen-coder qwen unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
+corral profile qwen-coder qwen unsloth/Qwen4-35B-A3B-GGUF:UD-Q5_K_XL
 corral serve qwen-coder
 
 # Create a profile from the built-in glimmer template
 corral profile glimmer-chat glimmer
 corral serve glimmer-chat
+
+# Create a profile from the built-in inkling template
+corral profile inkling-chat inkling
+corral serve inkling-chat
 ```
 
 Create custom templates with `corral template`. If a template includes a `model=` line, the model is optional when creating profiles from it:
